@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#743b70">
+<title>FP試験対策｜第1〜7章 暗記アプリ</title>
+<style>
+:root{--purple:#743b70;--pink:#d94f83;--pale:#f7edf4;--ink:#29242a;--muted:#746d75;--line:#e5d8e2;--good:#21845b;--bad:#c34b57}
+*{box-sizing:border-box}body{margin:0;background:#faf8fa;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+header{background:linear-gradient(115deg,#673365,#96558a);color:white;padding:22px 18px 20px}
+.wrap{max-width:850px;margin:auto}h1{font-size:clamp(21px,4vw,29px);margin:0 0 7px}header p{margin:0;color:#f5eaf3;font-size:14px}
+main{max-width:850px;margin:18px auto;padding:0 14px 40px}
+.tabs{display:flex;gap:8px;margin:0 0 14px}.tab{border:1px solid var(--line);background:white;border-radius:12px;padding:10px 16px;font-weight:700;color:var(--purple);cursor:pointer}.tab.active{background:var(--purple);color:white;border-color:var(--purple)}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 3px 14px #4823440b}
+.stats{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}.stat{background:var(--pale);border-radius:10px;padding:8px 12px;font-size:13px}.stat b{color:var(--purple);font-size:17px;margin-left:5px}
+.category{font-size:13px;color:var(--purple);font-weight:800;margin-bottom:12px}
+.question{font-size:clamp(18px,3vw,22px);line-height:1.65;font-weight:700;min-height:100px;display:flex;align-items:center}
+.answer{margin-top:14px;background:#fff4f8;border:1px solid #f1c9d9;border-radius:12px;padding:15px;font-size:20px;font-weight:800;color:#b42e68;text-align:center}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:11px;padding:11px 15px;font-weight:700}
+.primary{background:var(--purple);color:white}.secondary{background:#f1e8f0;color:var(--purple);border:1px solid var(--line)}.good{background:#e5f4ed;color:var(--good)}.bad{background:#fff0f0;color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:8px;background:#eee7ed;border-radius:9px;overflow:hidden;margin:12px 0 18px}.bar{height:100%;width:0;background:var(--pink);transition:width .2s}
+.small{font-size:12px;color:var(--muted);line-height:1.6}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.list{margin-top:12px;display:grid;gap:8px}.item{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:white}.item .q{font-size:14px;line-height:1.5}.item .a{font-weight:800;color:#b42e68;font-size:14px;text-align:right}
+select{padding:10px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);max-width:100%}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+@media(min-width:650px){main{padding:0 20px 50px}.card{padding:25px}.question{min-height:125px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>FP試験対策｜第1〜7章 暗記アプリ</h1><p>赤字の重要語句・数値を中心にした穴埋めトレーニング</p></div></header>
+<main>
+  <div class="tabs">
+    <button class="tab active" id="quizTab">一問一答</button>
+    <button class="tab" id="listTab">問題・解答一覧</button>
+  </div>
+  <section id="quiz"><div class="row" style="margin-bottom:12px"><label for="chapter">学習範囲</label><select id="chapter"><option value="all">全章</option><option value="第1章">第1章</option><option value="第2章">第2章</option><option value="第3章">第3章</option><option value="第4章">第4章</option><option value="第5章">第5章</option><option value="第6章">第6章</option><option value="第7章">第7章</option></select></div>
+    <div class="stats">
+      <div class="stat">問題 <b id="count">1 / 148</b></div>
+      <div class="stat">正解 <b id="correct">0</b></div>
+      <div class="stat">要復習 <b id="missed">0</b></div>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="card">
+      <div class="row"><div class="category" id="category"></div><div class="small" id="status">答えを思い出してみよう</div></div>
+      <div class="question" id="question"></div>
+      <div class="answer hidden" id="answer"></div>
+      <div class="controls" id="revealControls"><button class="primary" id="reveal">答えを見る</button><button class="secondary" id="skip">あとで復習</button></div>
+      <div class="controls hidden" id="gradeControls"><button class="good" id="yes">✓ 正解</button><button class="bad" id="no">× もう一度</button></div>
+      <div class="controls hidden" id="nextControls"><button class="primary" id="next">次の問題へ</button><button class="secondary" id="restart">最初から</button></div>
+    </div>
+    <p class="small">「正解」「もう一度」を選ぶと進捗に反映されます。間違えた問題は最後に復習できます。</p>
+    <div class="controls"><button class="secondary" id="reviewMissed">要復習だけ解く</button><button class="secondary" id="shuffle">順番をシャッフル</button></div>
+  </section>
+  <section id="all" class="hidden">
+    <div class="panel">
+      <div class="row"><div><b>全問題一覧</b><div class="small">答えを確認しながら復習できます。</div></div>
+      <select id="filter"><option value="all">すべての分野</option></select></div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+<footer>学習用アプリ｜教材写真の確認できた範囲から抜粋・旧教材の資金調達39問を含む。制度の現行性は未確認。</footer>
+<script>
+const data = [["第1章｜P.3", "税理士資格のないFPが行えるのは（　）の税務相談・説明である。", "一般的な税務相談"], ["第1章｜P.3", "弁護士でないFPは個別具体的な法律事件について（　）を行えない。", "法律事務"], ["第1章｜P.4", "不動産の鑑定評価に関する法律に基づく資格は（　）である。", "不動産鑑定士"], ["第1章｜P.4", "金融商品取引法上、投資判断に関する助言を業として行うには（　）が必要。", "投資助言・代理業の登録"], ["第1章｜P.5", "保険募集人の登録をしていないFPは保険契約の（　）を行えない。", "募集・勧誘"], ["第2章｜P.8", "現在の額から将来の額を求める係数は（　）。", "終価係数"], ["第2章｜P.8", "将来の額から現在の額を求める係数は（　）。", "現価係数"], ["第2章｜P.8", "毎年の積立額から将来の合計額を求める係数は（　）。", "年金終価係数"], ["第2章｜P.8", "目標額を得るための毎年の積立額を求める係数は（　）。", "減債基金係数"], ["第2章｜P.8", "一定額を毎年受け取るための元本を求める係数は（　）。", "年金現価係数"], ["第2章｜P.8", "元本から毎年受け取れる額を求める係数は（　）。", "資本回収係数"], ["第3章｜P.12", "毎回の元金と利息の合計額が一定の返済方法は（　）。", "元利均等返済"], ["第3章｜P.12", "毎回の元金返済額が一定の返済方法は（　）。", "元金均等返済"], ["第3章｜P.12", "同一条件で総返済額が少ないのは（　）。", "元金均等返済"], ["第3章｜P.12", "繰上返済のうち返済期間を短縮する方式は（　）。", "期間短縮型"], ["第3章｜P.12", "返済期間を変えず毎回の返済額を減らす方式は（　）。", "返済額軽減型"], ["第3章｜P.14", "住宅金融支援機構と民間金融機関が提携する長期固定金利住宅ローンは（　）。", "フラット35"], ["第3章｜P.15", "フラット35とフラット50等を組み合わせる商品は（　）。", "ダブルフラット"], ["第3章｜P.16", "子どもの人数等に応じた金利引下げ制度は（　）。", "フラット35子育てプラス"], ["第3章｜P.17", "高齢者向け住宅ローンで毎月の返済が原則利息のみのものは（　）。", "リ・バース60"], ["第3章｜P.20", "日本学生支援機構の第一種奨学金の利息は（　）。", "無利息"], ["第3章｜P.20", "第二種奨学金の利息は（　）。", "有利息"], ["第4章｜P.26", "資金の動きを把握する財務諸表は（　）。", "キャッシュ・フロー計算書"], ["第4章｜P.27", "金融機関から資金を調達する方法は（　）。", "間接金融"], ["第4章｜P.27", "証券市場等から資金を調達する方法は（　）。", "直接金融"], ["第4章｜P.28", "キャッシュ・フローは営業活動、投資活動、（　）に区分される。", "財務活動"], ["第4章｜P.29", "営業活動と投資活動のキャッシュ・フローの合計は（　）。", "フリー・キャッシュ・フロー"], ["第4章｜旧教材 資金計画のプランニング｜P.32", "一定時点（決算日）における財政状態を把握する財務諸表は？", "貸借対照表"], ["第4章｜旧教材 資金計画のプランニング｜P.32", "一定期間（会計期間）の利益獲得過程を把握する財務諸表は？", "損益計算書"], ["第4章｜旧教材 資金計画のプランニング｜P.32", "公的融資を受ける際に提出が必要となるものは？", "事業計画書の提出"], ["第4章｜旧教材 資金調達の種類・特徴｜P.33", "証券市場等により資金を調達する方法は？", "直接金融"], ["第4章｜旧教材 資金調達の種類・特徴｜P.33", "金融機関から資金を調達する方法は？", "間接金融"], ["第4章｜旧教材 国民生活事業（開業資金等）｜P.34", "新規開業資金の対象者：事業開始後おおむね何年以内？", "7年以内"], ["第4章｜旧教材 国民生活事業（開業資金等）｜P.34", "新規開業資金の融資限度額は？", "7,200万円以内"], ["第4章｜旧教材 国民生活事業（開業資金等）｜P.34", "新規開業資金のうち運転資金の限度額は？", "4,800万円"], ["第4章｜旧教材 国民生活事業（開業資金等）｜P.34", "女性・若者／シニア起業家支援関連の若者の年齢要件は？", "35歳未満"], ["第4章｜旧教材 国民生活事業（開業資金等）｜P.34", "女性・若者／シニア起業家支援関連のシニアの年齢要件は？", "55歳以上"], ["第4章｜旧教材 国民生活事業（開業資金等）｜P.34", "再挑戦支援関連の対象者にある、過去の事業に関する要件は？", "廃業歴等"], ["第4章｜旧教材 国民生活事業（開業資金等）｜P.34", "新創業融資制度：創業資金総額の何分の1以上の自己資金が確認できること？", "10分の1以上"], ["第4章｜旧教材 国民生活事業（開業資金等）｜P.34", "新創業融資制度の融資限度額は？", "3,000万円以内"], ["第4章｜旧教材 国民生活事業（開業資金等）｜P.34", "新創業融資制度のうち運転資金の限度額は？", "1,500万円以内"], ["第4章｜旧教材 セーフティネット貸付｜P.35", "経営環境変化対応資金：中長期的には何が見込まれる事業者が対象？", "回復し発展すること"], ["第4章｜旧教材 セーフティネット貸付｜P.35", "売上高の減少要件（最近の決算期）は何％以上？", "5%以上"], ["第4章｜旧教材 セーフティネット貸付｜P.35", "債務償還年数の要件は何年以上？", "15年以上"], ["第4章｜旧教材 セーフティネット貸付｜P.35", "金融環境変化対応資金の要件にある借入条件の変更は？", "借入金利の引上げ"], ["第4章｜旧教材 セーフティネット貸付｜P.35", "取引企業倒産対応資金：売掛金債権等の要件額は？", "50万円以上"], ["第4章｜旧教材 セーフティネット貸付｜P.35", "取引依存度の要件は何％以上？", "20%以上"], ["第4章｜旧教材 セーフティネット貸付｜P.35", "取引企業倒産対応資金の融資限度額は？", "1億5,000万円"], ["第4章｜旧教材 マル保融資｜P.36", "責任共有制度の方式①は？", "部分保証方式"], ["第4章｜旧教材 マル保融資｜P.36", "責任共有制度の方式②は？", "負担金方式"], ["第4章｜旧教材 マル保融資｜P.36", "製造業・建設業・運輸業等の資本金要件は？", "3億円以下"], ["第4章｜旧教材 マル保融資｜P.36", "製造業・建設業・運輸業等の従業員要件は？", "300人以下"], ["第4章｜旧教材 マル保融資｜P.36", "ゴム製品製造業の従業員要件は？", "900人以下"], ["第4章｜旧教材 マル保融資｜P.36", "卸売業の資本金要件は？", "1億円以下"], ["第4章｜旧教材 マル保融資｜P.36", "卸売業の従業員要件は？", "100人以下"], ["第4章｜旧教材 マル保融資｜P.36", "小売業の資本金要件は？", "5,000万円以下"], ["第4章｜旧教材 マル保融資｜P.36", "小売業の従業員要件は？", "50人以下"], ["第4章｜旧教材 マル保融資｜P.36", "信用保証料は何と別に必要？", "融資金利"], ["第4章｜旧教材 マル保融資｜P.36", "中小企業信用の普通保証の限度額は？", "2億円"], ["第4章｜旧教材 マル保融資｜P.36", "無担保保証の限度額は？", "8,000万円"], ["第4章｜旧教材 経営セーフティ共済｜P.37", "掛金月額の上限は？", "20万円"], ["第4章｜旧教材 経営セーフティ共済｜P.37", "掛金総額の積立上限は？", "800万円"], ["第4章｜旧教材 経営セーフティ共済｜P.37", "共済金の貸付限度額の上限は？", "8,000万円"], ["第4章｜旧教材 経営セーフティ共済｜P.37", "共済金の貸付額は、回収困難な売掛債権等の額と何の10倍に相当する額の少ない方？", "掛金総額"], ["第4章｜旧教材 経営セーフティ共済｜P.37", "解約手当金：掛金納付月数が何カ月以上で支給？", "12カ月以上"], ["第4章｜旧教材 経営セーフティ共済｜P.37", "任意解約で掛金総額と同額になるのは何カ月以上？", "40カ月以上"], ["第5章｜P.35", "クーリング・オフの期間は所定の起算日から（　）以内。", "8日"], ["第5章｜P.36", "保険会社の支払余力を示す指標は（　）。", "ソルベンシー・マージン比率"], ["第5章｜P.36", "早期是正措置の基準となる比率は（　）。", "200％"], ["第5章｜P.36", "保険会社の企業価値を示す指標EVは（　）と保有契約価値の合計。", "修正純資産"], ["第5章｜P.42", "少額短期保険業者の生命保険の保険期間は原則（　）以内。", "1年"], ["第5章｜P.42", "少額短期保険業者の損害保険の保険期間は原則（　）以内。", "2年"], ["第6章｜P.49", "保険料計算の基礎は予定死亡率、予定利率、（　）。", "予定事業費率"], ["第6章｜P.49", "保険金支払いのための保険料部分は（　）。", "純保険料"], ["第6章｜P.49", "事業費に充てる保険料部分は（　）。", "付加保険料"], ["第6章｜P.50", "予定死亡率と実際の死亡率の差による利益は（　）。", "死差益"], ["第6章｜P.50", "予定利率と実際の運用成果の差による利益は（　）。", "利差益"], ["第6章｜P.50", "予定事業費率と実際の事業費の差による利益は（　）。", "費差益"], ["第6章｜P.53", "解約返戻金の範囲内で保険料を自動的に立て替える制度は（　）。", "自動振替貸付制度"], ["第6章｜P.54", "保険料払込みを中止し、保険期間を原則変えず保障額を減らす方法は（　）。", "払済保険"], ["第6章｜P.55", "保険料払込みを中止し、元の保険金額と同額の定期保険に変更する方法は（　）。", "延長（定期）保険"], ["第6章｜P.57", "生命保険契約照会制度の教材記載の利用料は（　）。", "3,000円"], ["第6章｜P.57", "生命保険協会は保険金等の請求手続を（　）。", "代行しない"], ["第6章｜P.59", "収入保障保険の一時金受取額は年金受取総額より（　）。", "少なくなる"], ["第6章｜P.60", "低解約返戻金型終身保険は払込期間中の解約返戻金を抑え、保険料を（　）にする。", "割安"], ["第6章｜P.60", "積立利率とは保険料のうち（　）に付利する利率。", "積立金"], ["第6章｜P.61", "定期保険特約を比較的短期間で更新するタイプは（　）。", "更新型"], ["第6章｜P.61", "主契約の保険料払込終了まで更新しないタイプは（　）。", "全期型"], ["第6章｜P.62", "更新型で同額の保障を更新すると通常保険料は（　）。", "高くなる"], ["第6章｜P.63", "アカウント型保険の利率は最低保証利率を（　）ことはない。", "下回る"], ["第6章｜P.63", "組立保険は（　）を限定せず各種保険を組み合わせる。", "主契約"], ["第6章｜P.64", "特定疾病保障保険の対象となる三疾病は（　）。", "ガン・急性心筋梗塞・脳卒中"], ["第6章｜P.64", "特定疾病保険金が支払われると契約は（　）。", "消滅する"], ["第6章｜P.64", "無選択型保険で所定の期間内に病死した場合、一般に支払われるのは（　）。", "既払込保険料相当額"], ["第6章｜P.64", "変額保険の資産は（　）で運用される。", "特別勘定"], ["第6章｜P.64", "変額保険の死亡保険金は（　）が保証される。", "基本保険金額"], ["第6章｜P.64", "変額保険の満期保険金額・解約返戻金額は（　）。", "保証されていない"], ["第6章｜P.65", "変額個人年金保険の年金開始前の死亡給付金は一般に（　）が最低保証される。", "保険料相当額"], ["第6章｜P.65", "外貨建保険でドルコスト平均法を用いる場合、毎回一定額の（　）を保険料に充当する。", "円貨"], ["第6章｜P.66", "円入金・円換算支払特約でも為替変動リスクを（　）。", "回避することはできない"], ["第6章｜P.66", "相続税・贈与税の対象となる外貨建保険の円換算は支払事由該当日の（　）。", "TTB"], ["第6章｜P.66", "MVA付き保険では市場金利が契約時より上昇すると解約返戻金は（　）。", "減少する"], ["第6章｜P.66", "MVA付き保険では市場金利が契約時より下落すると解約返戻金は（　）。", "増加する"], ["第6章｜P.66", "保険料を原資とし契約で支払いが保証される年金は（　）。", "基本年金"], ["第6章｜P.66", "年金開始前の積立配当金を原資とする年金は（　）。", "増額年金"], ["第6章｜P.66", "年金開始後の配当金を原資とする年金は（　）。", "増加年金"], ["第6章｜P.67", "同一契約内容の終身年金では男性より（　）の保険料が高い。", "女性"], ["第6章｜P.67", "生存している限り支払われる年金は（　）。", "終身年金"], ["第6章｜P.67", "保証期間中は生死を問わず、その後は生存中支給される年金は（　）。", "保証期間付終身年金"], ["第6章｜P.68", "生死に関係なく一定期間支給される年金は（　）。", "確定年金"], ["第6章｜P.68", "生存している限り一定期間だけ支給される年金は（　）。", "有期年金"], ["第6章｜P.68", "保証期間中は生死を問わず、その後は生存中一定期間だけ支給される年金は（　）。", "保証期間付有期年金"], ["第6章｜P.68", "夫婦のいずれかが生存している限り支給される年金は（　）。", "夫婦年金"], ["第6章｜P.68", "死亡時の支払額を抑え、生存者の年金額を大きくする仕組みは（　）。", "トンチン年金"], ["第6章｜P.69", "総合福祉団体定期保険の更新期間は（　）。", "1年"], ["第6章｜P.69", "総合福祉団体定期保険の被保険者は（　）。", "役員・従業員"], ["第6章｜P.69", "総合福祉団体定期保険の加入条件は（　）以上。", "10人"], ["第6章｜P.69", "主契約の死亡保険金受取人は原則（　）。", "被保険者の遺族"], ["第6章｜P.69", "ヒューマン・バリュー特約の保険金受取人は（　）。", "法人"], ["第6章｜P.69", "ヒューマン・バリュー特約は主契約と同額、（　）を限度に加入できる。", "2,000万円"], ["第6章｜P.70", "総合福祉団体定期保険では被保険者になることへの（　）が必要。", "同意"], ["第6章｜P.70", "総合福祉団体定期保険の診査は原則（　）。", "告知書扱い"], ["第6章｜P.70", "法人が死亡保険金受取人の場合、請求時に（　）が必要。", "遺族の同意"], ["第6章｜P.70", "若年者では平均保険料率より年齢群団別保険料率の方が（　）。", "割安"], ["第6章｜P.72", "先進医療特約は（　）に承認されている先進医療が対象。", "療養時"], ["第6章｜P.72", "リビング・ニーズ特約は原因にかかわらず余命（　）以内と診断された場合に対象となる。", "6カ月"], ["第6章｜P.72", "リビング・ニーズ特約の一般的な限度額は（　）。", "3,000万円"], ["第6章｜P.72", "リビング・ニーズ特約で指定保険金額から控除されるのは（　）。", "6カ月分の保険料とその利息"], ["第6章｜P.72", "リビング・ニーズ特約で保険金全額を請求すると契約は（　）。", "消滅する"], ["第6章｜P.74", "退院後（　）以内に同じ病気で再入院すると一入院と扱う商品が多い。", "180日"], ["第6章｜P.74", "一般にガン入院給付金の支払日数は（　）。", "無制限"], ["第6章｜P.74", "ガン保険の免責期間は一般に（　）程度。", "90日間"], ["第6章｜P.75", "就業不能保険には（　）による就業不能を保障する商品もある。", "精神疾患"], ["第7章｜P.78", "契約時に保険者が求めた重要事項を告知する義務は（　）。", "告知義務"], ["第7章｜P.78", "保険事故で損害を被るおそれのある人と物の利害関係は（　）。", "被保険利益"], ["第7章｜P.78", "自己負担する金額は（　）。", "免責金額"], ["第7章｜P.78", "再保険に対応する元の保険契約は（　）。", "元受保険"], ["第7章｜P.78", "同等のものを新たに取得するために必要な金額は（　）。", "再調達価額"], ["第7章｜P.78", "再調達価額から経過年数・使用損耗による減価を引いた額は（　）。", "時価額"], ["第7章｜P.78", "被保険利益を金銭で評価した額は（　）。", "保険価額"], ["第7章｜P.78", "契約で約束した支払限度額は（　）。", "保険金額"], ["第7章｜P.78", "保険金額の不足割合に応じて保険金を削減する方式は（　）。", "比例払方式"], ["第7章｜P.78", "保険対象の完全滅失や修理費等が再調達価額・時価額を超える場合は（　）。", "全損"], ["第7章｜P.79", "保険金額と保険価額が同額の場合は（　）。", "全部保険"], ["第7章｜P.79", "全部保険で損害額を全額支払う方式は（　）。", "実損払方式"], ["第7章｜P.79", "保険金額が保険価額より小さい場合は（　）。", "一部保険"], ["第7章｜P.79", "保険金額が保険価額より大きい場合は（　）。", "超過保険"], ["第7章｜P.79", "超過保険で契約者が善意かつ重大な過失がない場合、超過部分は（　）。", "取り消すことができる"]];
+let order = data.map((_,i)=>i), pos=0, revealed=false, correctSet=new Set(), missedSet=new Set(), answered=new Set();
+const $=id=>document.getElementById(id);
+function pool(){return data.map((_,i)=>i).filter(i=>$("chapter").value==="all"||data[i][0].startsWith($("chapter").value))}
+function render(){
+ const idx=order[pos], d=data[idx]; $("category").textContent=d[0]; $("question").textContent=d[1]; $("answer").textContent=d[2];
+ $("answer").classList.toggle("hidden",!revealed);
+ $("revealControls").classList.toggle("hidden",revealed);
+ $("gradeControls").classList.toggle("hidden",!revealed || answered.has(idx));
+ $("nextControls").classList.toggle("hidden",!answered.has(idx));
+ $("status").textContent=answered.has(idx)?"回答済み":revealed?"答えを確認して自己採点":"答えを思い出してみよう";
+ $("count").textContent=(pos+1)+" / "+order.length;
+ $("correct").textContent=correctSet.size; $("missed").textContent=missedSet.size;
+ $("bar").style.width=((pos+1)/order.length*100)+"%";
+}
+function next(){if(pos<order.length-1){pos++;revealed=false;render()}else{$("status").textContent="このセットは終了！";$("next").textContent="もう一度";}}
+$("reveal").onclick=()=>{revealed=true;render()};
+$("skip").onclick=()=>{let i=order[pos];missedSet.add(i);correctSet.delete(i);answered.add(i);revealed=true;render()};
+$("yes").onclick=()=>{let i=order[pos];correctSet.add(i);missedSet.delete(i);answered.add(i);render()};
+$("no").onclick=()=>{let i=order[pos];missedSet.add(i);correctSet.delete(i);answered.add(i);render()};
+$("next").onclick=()=>{if(pos===order.length-1){order=pool();pos=0;revealed=false;answered.clear();}else next();render()};
+$("restart").onclick=()=>{order=pool();pos=0;revealed=false;answered.clear();render()};
+$("reviewMissed").onclick=()=>{let a=[...missedSet].filter(i=>pool().includes(i));if(!a.length){alert("要復習の問題はありません。まずは問題を解いてみましょう！");return}order=a;pos=0;revealed=false;answered.clear();render();$("quizTab").click()};
+$("shuffle").onclick=()=>{order=pool().sort(()=>Math.random()-.5);pos=0;revealed=false;answered.clear();render()};
+$("quizTab").onclick=()=>{ $("quiz").classList.remove("hidden");$("all").classList.add("hidden");$("quizTab").classList.add("active");$("listTab").classList.remove("active")};
+$("listTab").onclick=()=>{ $("all").classList.remove("hidden");$("quiz").classList.add("hidden");$("listTab").classList.add("active");$("quizTab").classList.remove("active");drawList()};
+function drawList(){
+ const f=$("filter").value;const list=$("list");list.innerHTML="";
+ data.forEach((d,i)=>{if(f!=="all"&&d[0]!==f)return;let el=document.createElement("div");el.className="item";let q=document.createElement("div");q.className="q";q.textContent=(i+1)+". "+d[1];let a=document.createElement("div");a.className="a";a.textContent=d[2];el.append(q,a);list.append(el)});
+}
+[...new Set(data.map(d=>d[0]))].forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;$("filter").append(o)});
+$("chapter").onchange=()=>{order=pool();pos=0;revealed=false;answered.clear();render()};
+$("filter").onchange=drawList;render();drawList();
+</script>
+</body>
+</html>
